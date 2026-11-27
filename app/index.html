@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearth — Household Budget</title>
+<meta name="description" content="Hearth is the Rivera family's household budget: every dollar has a job. Track income and spending, set a budget per category, and see the month at a glance.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#/dashboard" aria-label="Hearth home">
+      <span class="brand-mark" aria-hidden="true">⌂</span>
+      <span class="brand-name">Hearth</span>
+      <span class="brand-sub">Household Budget</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#/dashboard" data-nav="dashboard">Dashboard</a>
+      <a href="#/transactions" data-nav="transactions">Transactions</a>
+      <a href="#/budgets" data-nav="budgets">Budgets</a>
+      <a href="#/reports" data-nav="reports">Reports</a>
+    </nav>
+    <div class="month-switch" role="group" aria-label="Month">
+      <button id="prevMonth" type="button" aria-label="Previous month">‹</button>
+      <strong id="monthLabel">November 2026</strong>
+      <button id="nextMonth" type="button" aria-label="Next month">›</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ============ DASHBOARD ============ -->
+  <section id="view-dashboard" data-view="dashboard" aria-label="Dashboard">
+    <div class="page-head">
+      <div>
+        <h1>November at a glance</h1>
+        <p class="lede">The Rivera household — Maya, Daniel, Sofia (9) and Leo (6). Every dollar has a job.</p>
+      </div>
+      <button class="btn primary" id="addTxTop" type="button">+ Add transaction</button>
+    </div>
+
+    <div class="cards" id="summaryCards"></div>
+
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-head">
+          <h2>Where the money went</h2>
+          <span class="hint" id="donutTotal"></span>
+        </div>
+        <div class="donut-wrap">
+          <canvas id="donutChart" width="260" height="260" role="img" aria-label="Donut chart of spending by category"></canvas>
+          <div class="donut-center" id="donutCenter"></div>
+        </div>
+        <ul class="legend" id="donutLegend"></ul>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Budget check</h2>
+          <a class="link" href="#/budgets">Edit budgets →</a>
+        </div>
+        <div id="budgetPreview"></div>
+        <p class="fine" id="savingsNote"></p>
+      </article>
+    </div>
+
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-head">
+          <h2>Coming up</h2>
+          <span class="hint">Next 10 days</span>
+        </div>
+        <ul class="bills" id="upcomingBills"></ul>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Recent transactions</h2>
+          <a class="link" href="#/transactions">See all →</a>
+        </div>
+        <ul class="tx-list" id="recentTx"></ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ TRANSACTIONS ============ -->
+  <section id="view-transactions" data-view="transactions" aria-label="Transactions" hidden>
+    <div class="page-head">
+      <div>
+        <h1>Transactions</h1>
+        <p class="lede" id="txCount"></p>
+      </div>
+      <button class="btn primary" id="addTxList" type="button">+ Add transaction</button>
+    </div>
+
+    <div class="card filters">
+      <label>Search
+        <input id="fSearch" type="search" placeholder="e.g. groceries, rent, Maya…" autocomplete="off">
+      </label>
+      <label>Type
+        <select id="fType">
+          <option value="all">All</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+      </label>
+      <label>Category
+        <select id="fCategory"><option value="all">All categories</option></select>
+      </label>
+      <button class="btn" id="fClear" type="button">Clear filters</button>
+    </div>
+
+    <div class="card">
+      <table class="tx-table">
+        <thead>
+          <tr><th>Date</th><th>Description</th><th>Category</th><th class="num">Amount</th><th><span class="sr">Actions</span></th></tr>
+        </thead>
+        <tbody id="txBody"></tbody>
+      </table>
+      <p class="empty" id="txEmpty" hidden>No transactions match these filters.</p>
+    </div>
+  </section>
+
+  <!-- ============ BUDGETS ============ -->
+  <section id="view-budgets" data-view="budgets" aria-label="Budgets" hidden>
+    <div class="page-head">
+      <div>
+        <h1>Budgets</h1>
+        <p class="lede">Set a monthly limit per category. The bars move as you spend — edit any number and it saves at once.</p>
+      </div>
+    </div>
+
+    <div class="cards" id="budgetSummary"></div>
+
+    <div class="card">
+      <div class="goal-row">
+        <label for="savingsGoal">Monthly savings goal
+          <span class="hint">Money set aside for the house deposit</span>
+        </label>
+        <div class="goal-input">
+          <span>$</span>
+          <input id="savingsGoal" type="number" min="0" step="10" inputmode="decimal">
+          <button class="btn" id="saveGoal" type="button">Save goal</button>
+        </div>
+      </div>
+      <p class="fine" id="goalStatus"></p>
+    </div>
+
+    <div class="card">
+      <div id="budgetRows"></div>
+    </div>
+  </section>
+
+  <!-- ============ REPORTS ============ -->
+  <section id="view-reports" data-view="reports" aria-label="Reports" hidden>
+    <div class="page-head">
+      <div>
+        <h1>Reports</h1>
+        <p class="lede">Six months of the household, side by side.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-head"><h2>Income vs spending</h2><span class="hint">Jun – Nov 2026</span></div>
+        <canvas id="trendChart" width="560" height="300" role="img" aria-label="Bar chart of monthly income versus spending"></canvas>
+        <div class="chart-key"><span><i class="sw income"></i>Income</span><span><i class="sw spent"></i>Spent</span></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><h2>Biggest expenses</h2><span class="hint">This month</span></div>
+        <ol class="big-list" id="biggestTx"></ol>
+      </article>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>What the numbers say</h2></div>
+      <ul class="insights" id="insights"></ul>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Your data lives only in this browser (localStorage) — nothing leaves the device. Demo data is the Rivera family's November 2026.</p>
+  <div class="foot-actions">
+    <button class="btn" id="exportCsv" type="button">Export CSV</button>
+    <button class="btn danger" id="resetData" type="button">Reset demo data</button>
+  </div>
+</footer>
+
+<dialog id="txDialog" aria-labelledby="txDialogTitle">
+  <form method="dialog" id="txForm" novalidate>
+    <h2 id="txDialogTitle">Add transaction</h2>
+    <input type="hidden" id="txId">
+    <label>Date <input id="txDate" type="date" required></label>
+    <label>Description <input id="txDesc" type="text" required maxlength="80" placeholder="e.g. Weekly groceries"></label>
+    <div class="form-row">
+      <label>Type
+        <select id="txType">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+      </label>
+      <label>Amount ($)
+        <input id="txAmount" type="number" min="0.01" step="0.01" required inputmode="decimal" placeholder="0.00">
+      </label>
+    </div>
+    <label>Category <select id="txCategory"></select></label>
+    <p class="form-error" id="txError" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn" id="txCancel" type="button" value="cancel">Cancel</button>
+      <button class="btn primary" id="txSave" type="submit">Save transaction</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
